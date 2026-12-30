@@ -81,7 +81,7 @@ partial class LinkDesk {
   parent.Controls.Add(label);return label;
  }
  static Form Panel(){
-  var f=new Form{Icon=appIcon,AutoScaleMode=AutoScaleMode.None,Text=title+"  ·  LinkDesk 2.2",ClientSize=new Size(680,428),
+  var f=new Form{Icon=appIcon,AutoScaleMode=AutoScaleMode.None,Text=title+"  ·  LinkDesk 2.2.1",ClientSize=new Size(680,428),
     FormBorderStyle=FormBorderStyle.FixedSingle,MaximizeBox=false,StartPosition=FormStartPosition.CenterScreen,Font=Body,BackColor=Color.White};
   var rail=new Panel{Bounds=new Rectangle(0,0,164,428),BackColor=Rail};
   var home=new Panel{Bounds=new Rectangle(192,0,460,370),Name="home"};
@@ -108,7 +108,7 @@ partial class LinkDesk {
   var status=Caption(prefs,"",0,103,460,25,Small,Muted);
   var install=new Row(prefs,0,141,120,36,"安装菜单",null);
   var remove=new Row(prefs,132,141,120,36,"卸载菜单",null);
-  Caption(prefs,"这里的安装和卸载不会改变 Arke 的右键菜单。",0,187,460,28,Small,Muted);
+  Caption(prefs,"Windows 11 中可在“显示更多选项”里找到这些命令。",0,187,460,28,Small,Muted);
   prefs.Controls.Add(new Panel{Bounds=new Rectangle(0,228,460,1),BackColor=Gray(230)});
   var hot=new Switch(prefs,239,"启用 Windows 资源管理器快捷键",allowKeys){Enabled=keys!=null};
   var auto=new Switch(prefs,289,"登录时启动 LinkDesk",false);

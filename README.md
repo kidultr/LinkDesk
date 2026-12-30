@@ -5,7 +5,7 @@
 
 在 Windows 的多个项目文件夹里共用一份文件，需要单独编辑时再分离。
 
-[下载 Windows 便携版](https://github.com/kidultr/LinkDesk/releases/latest) · [配置 Arke](#arke) · [反馈问题](https://github.com/kidultr/LinkDesk/issues)
+[下载 Windows 便携版](https://github.com/kidultr/LinkDesk/releases/latest) · [MIT 许可证](LICENSE) · [反馈问题](https://github.com/kidultr/LinkDesk/issues)
 
 Windows 10 / 11 · 本地 NTFS · C# / WinForms · 简体中文
 </div>
@@ -21,7 +21,7 @@ Windows 10 / 11 · 本地 NTFS · C# / WinForms · 简体中文
 
 ## 第一次使用
 
-1. 在 [Releases](https://github.com/kidultr/LinkDesk/releases/latest) 下载 `LinkDesk-v2.2.0-Windows.zip`，解压到可写的固定目录。程序未签名，可对照发布页的 SHA-256 校验下载包。
+1. 在 [Releases](https://github.com/kidultr/LinkDesk/releases/latest) 下载 `LinkDesk-v2.2.1-Windows.zip`，解压到可写的固定目录。程序未签名，可对照发布页的 SHA-256 校验下载包。
 2. 双击 `LinkDesk.exe`，点击左下角 **运行自测**。自测使用程序目录下的临时样本。
 3. 在 Windows 资源管理器中复制一个测试文件，进入同一 NTFS 分区的另一个文件夹，按 `Ctrl + Alt + V`。
 4. 选中新建的文件，按 `Ctrl + Alt + I` 检查路径。试着将它转为独立文件，再检查一次。
@@ -45,24 +45,10 @@ Windows 10 / 11 · 本地 NTFS · C# / WinForms · 简体中文
 
 </details>
 
-<a id="arke"></a>
-
-### Arke 自定义命令
-
-在 Arke 的右键菜单设置里添加以下命令。把示例路径换成自己的程序位置，保留双引号和花括号。使用 Arke 自定义命令无需先安装 Windows 菜单。
-
-| 名称 | 生效位置 | 命令 |
-| --- | --- | --- |
-| 粘贴为硬链接 | 文件夹空白处 | `"C:\Tools\LinkDesk\LinkDesk.exe" paste {dir}` |
-| 查看硬链接关系 | 单个文件 | `"C:\Tools\LinkDesk\LinkDesk.exe" list {file}` |
-| 转为独立文件 | 单个文件 | `"C:\Tools\LinkDesk\LinkDesk.exe" split {file}` |
-
-同时安装两种菜单时，Arke 的“更多选项”可能额外列出 Windows 菜单项。
-
 ## 更新和卸载
 
 - **更新**　等任务结束，从托盘退出程序，再将新版放回原路径。移动 EXE 会影响已注册的菜单和登录启动项。
-- **卸载**　在设置中关闭登录启动、卸载 Windows 菜单，移除自行添加的 Arke 命令，退出程序后删除程序文件。已经创建的硬链接仍然有效。
+- **卸载**　在设置中关闭登录启动、卸载 Windows 菜单，退出程序后删除程序文件。已经创建的硬链接仍然有效。
 
 ## 从源码构建
 
@@ -79,3 +65,7 @@ cd LinkDesk
 核心实现见 [LinkDesk.cs](LinkDesk.cs)，主面板见 [MainPanel.cs](MainPanel.cs)。仓库已包含图标，只有重新生成图标时才需要 Python 和 Pillow。
 
 [更新记录](CHANGELOG.md) · [提交问题](https://github.com/kidultr/LinkDesk/issues) 时请注明系统版本、操作入口和复现步骤，截图请遮盖私人路径及项目名称。
+
+## 许可证
+
+[MIT License](LICENSE) · Copyright (c) 2026 kidultr

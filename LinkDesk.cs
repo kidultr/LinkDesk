@@ -480,7 +480,7 @@ partial class LinkDesk {
   bool created;
   using(var mutex=new System.Threading.Mutex(true,@"Local\LinkDeskQuick89",out created)){
    if(!created){MessageBox.Show("助手已在运行。双击托盘图标打开面板；若旧版快捷键助手仍在运行，请先退出旧版。",title);return;}
-   using(var trayIcon=TrayImage()) using(tray=new NotifyIcon{Icon=trayIcon,Text="LinkDesk 2.2 · 项目硬链接助手",Visible=true}){
+   using(var trayIcon=TrayImage()) using(tray=new NotifyIcon{Icon=trayIcon,Text="LinkDesk 2.2.1 · 项目硬链接助手",Visible=true}){
     try{
      if(ReadStartup()==legacy)SetStartup(true);
     }catch(Exception e){if(!silent)MessageBox.Show("无法检查或迁移旧启动项："+e.Message,title);}
