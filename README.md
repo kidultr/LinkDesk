@@ -1,13 +1,18 @@
 <div align="center">
 <img src="docs/icon.png" width="76" alt="LinkDesk">
 
-# LinkDesk · 硬链接助手
+# LinkDesk · Windows 硬链接助手
 
-在 Windows 的多个项目文件夹里共用一份文件，需要单独编辑时再分离。
+**简体中文** · [English](README.en.md)
 
-[下载 Windows 便携版](https://github.com/kidultr/LinkDesk/releases/latest) · [MIT 许可证](LICENSE) · [反馈问题](https://github.com/kidultr/LinkDesk/issues)
+在多个文件夹里共用一份文件。需要单独编辑时，只需分离选中的那一份。
 
-Windows 10 / 11 · 本地 NTFS · C# / WinForms · 简体中文
+Share one file across folders with NTFS hard links. Make an independent copy when you need to edit just one version.
+
+[下载便携版 · Download](https://github.com/kidultr/LinkDesk/releases/latest) · [MIT 许可证 · License](LICENSE) · [反馈问题 · Issues](https://github.com/kidultr/LinkDesk/issues)
+
+Windows 10 / 11 · NTFS · C# / WinForms · 简体中文界面 / Chinese UI
+
 </div>
 
 ![LinkDesk 文件操作主面板](docs/home.png)
