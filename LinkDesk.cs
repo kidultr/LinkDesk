@@ -22,7 +22,7 @@ partial class LinkDesk {
    if(factor!=1f)f.Scale(new SizeF(factor,factor));
   }
  }
- const string title="项目硬链接助手";
+ static string title {get{return T("硬链接助手","Hard Link Manager")+" · LinkDesk";}}
  const string K="kernel32.dll";
  [DllImport(K,CharSet=CharSet.Unicode,SetLastError=true)] static extern bool CreateHardLink(string dest,string source,IntPtr zero);
  [DllImport(K,CharSet=CharSet.Unicode,ExactSpelling=true,SetLastError=true)]
@@ -35,10 +35,10 @@ partial class LinkDesk {
  // Reuse only the names in the last complete parent chain, never its security decisions.
  static string Check(string p,List<DirectoryInfo> parents=null){
   var a=File.GetAttributes(p);
-  if((a&(FileAttributes.ReparsePoint|FileAttributes.Directory|FileAttributes.Offline))!=0)throw new IOException("仅支持本机普通文件");
+  if((a&(FileAttributes.ReparsePoint|FileAttributes.Directory|FileAttributes.Offline))!=0)throw new IOException(T("仅支持本机普通文件","Only regular local files are supported."));
   string root=Path.GetPathRoot(p);
   var drive=new DriveInfo(root);
-  if(drive.DriveType!=DriveType.Fixed || drive.DriveFormat!="NTFS")throw new IOException("请使用本地 NTFS 分区");
+  if(drive.DriveType!=DriveType.Fixed || drive.DriveFormat!="NTFS")throw new IOException(T("请使用本地 NTFS 分区","Choose a local NTFS volume."));
   var dir=Directory.GetParent(p);
   if(parents!=null && parents.Count>0 && dir!=null && parents[0].FullName==dir.FullName){
    for(int i=0;i<parents.Count;i++){
@@ -60,7 +60,7 @@ partial class LinkDesk {
   return root;
  }
  static void CheckParent(DirectoryInfo dir){
-  if((dir.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException("跳过重定向目录");
+  if((dir.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException(T("跳过重定向目录","Redirected folders are skipped."));
  }
  // BY_HANDLE_FILE_INFORMATION uses 32-bit DWORDs and three FILETIMEs.
  [StructLayout(LayoutKind.Sequential)]
@@ -97,7 +97,7 @@ partial class LinkDesk {
   try{
    do{
     int end=Array.IndexOf(buf,'\0');
-    if(end<0)throw new IOException("无法读取完整的硬链接路径。");
+    if(end<0)throw new IOException(T("无法读取完整的硬链接路径。","Could not read the full link path."));
     paths.Add(root+new string(buf,0,end));
     len=(uint)buf.Length;
    }while(FindNextFileNameW(h,ref len,buf));
@@ -107,12 +107,12 @@ partial class LinkDesk {
   }finally{FindClose(h);}
   return paths;
  }
- const string Collision="同名文件已存在，未覆盖";
+ static string Collision {get{return T("同名文件已存在，未覆盖","Name already in use. Nothing was overwritten.");}}
  static string LinkUnlessExists(string p,string dir,string targetRoot,List<DirectoryInfo> parents=null){
   string sourceRoot=Check(p,parents);
   string dest=Path.Combine(dir,Path.GetFileName(p));
   if(!String.Equals(sourceRoot,targetRoot,StringComparison.OrdinalIgnoreCase))
-   throw new IOException("跨盘，已跳过");
+   throw new IOException(T("跨盘，已跳过","Skipped a file on a different volume."));
   if(File.Exists(dest)||Directory.Exists(dest))return null;
   if(!CreateHardLink(dest,p,IntPtr.Zero))throw new Win32Exception();
   return dest;
@@ -138,10 +138,10 @@ partial class LinkDesk {
   return created;
  }
  static void ReportBatch(string p,int n,List<string> errors){
-  string result="已创建 "+n+" 个硬链接，跳过 "+errors.Count+" 项。";
+  string result=string.Format(T("已创建 {0} 个硬链接，跳过 {1} 项。","Links created: {0} · Skipped: {1}"),n,errors.Count);
   if(errors.Count>0)Show(result,String.Join("\r\n",errors));
   else if(tray==null)MessageBox.Show(result,title);
-  else tray.ShowBalloonTip(1800,result,p+" · 编辑前先转为独立文件",ToolTipIcon.Info);
+  else tray.ShowBalloonTip(1800,result,p+T(" · 编辑前先转为独立文件"," · Make an independent copy before editing."),ToolTipIcon.Info);
  }
 
  // A single UI-thread job. Clipboard data and the confirmed destination are immutable for its lifetime.
@@ -167,7 +167,7 @@ partial class LinkDesk {
    }while(Index<files.Count && Stopwatch.GetTimestamp()<until);
    return Index==files.Count;
   }
-  public string Progress(){return "正在创建硬链接 · "+Index+" / "+files.Count;}
+  public string Progress(){return T("正在创建硬链接 · ","Creating links · ")+Index+" / "+files.Count;}
  }
 
  static PasteJob pending;
@@ -182,7 +182,7 @@ partial class LinkDesk {
   else exitAfterBatch=true;
  }
  static void StartBatch(System.Collections.Specialized.StringCollection files,string dir){
-  if(pending!=null)throw new InvalidOperationException("已有任务正在执行。");
+  if(pending!=null)throw new InvalidOperationException(T("已有任务正在执行。","A task is already running."));
   pending=new PasteJob(files,dir);
   previousStatus=batchStatus.Text;
   batchStatus.Text=pending.Progress();
@@ -207,7 +207,7 @@ partial class LinkDesk {
    }
    ReportBatch(job.Destination,job.Created,job.Errors);
   }catch(Exception ex){
-   MessageBox.Show("任务已停止，已创建 "+job.Created+" 项。\n"+ex.Message,title);
+   MessageBox.Show(string.Format(T("任务已停止，已创建 {0} 项。\n","Task stopped. Links created: {0}.\n"),job.Created)+ex.Message,title);
   }
   pending=null;
   batchStatus.Text=previousStatus;
@@ -221,15 +221,15 @@ partial class LinkDesk {
   var paths=Links(p);
   if(paths.Count<2)return false;return CopyChecked(p,paths);}
  static bool CopyChecked(string p,List<string> paths){
-  if((File.GetAttributes(p)&(FileAttributes.ReadOnly|FileAttributes.Encrypted))!=0)throw new IOException("只读或加密文件不处理");
+  if((File.GetAttributes(p)&(FileAttributes.ReadOnly|FileAttributes.Encrypted))!=0)throw new IOException(T("只读或加密文件不处理","Read-only and encrypted files are not supported."));
   string temp=Path.Combine(Path.GetDirectoryName(p),".linkdesk-"+Guid.NewGuid().ToString("N")+".tmp");
   bool created=false;
   using(var src=new FileStream(p,FileMode.Open,FileAccess.Read,FileShare.Read|FileShare.Delete,VerifyBufferSize)){
    try{
     File.Copy(p,temp,false);created=true;
     using(var other=new FileStream(temp,FileMode.Open,FileAccess.Read,FileShare.Read,VerifyBufferSize))
-     if(Hash(src)!=Hash(other))throw new IOException("副本校验失败");
-    if(!new HashSet<string>(paths).SetEquals(Links(p)))throw new IOException("文件路径发生变化，请重试");
+     if(Hash(src)!=Hash(other))throw new IOException(T("副本校验失败","Copy verification failed."));
+    if(!new HashSet<string>(paths).SetEquals(Links(p)))throw new IOException(T("文件路径发生变化，请重试","File paths changed. Please try again."));
     src.Dispose();
     if(!MoveFileEx(temp,p,9))throw new Win32Exception();
     created=false;
@@ -238,13 +238,13 @@ partial class LinkDesk {
   return true;
  }
  static string[] verbs={"paste","list","split"};
- static string[] labels={"粘贴为硬链接","查看硬链接关系","转为独立文件"};
+ static string[] labels {get{return new[]{T("粘贴为硬链接","Paste as hard link"),T("查看硬链接关系","Show hard links"),T("转为独立文件","Make independent copy")};}}
  static string Key(int i){return @"Software\Classes\"+(i==0?@"Directory\Background":@"*")+@"\shell\LinkDeskProject_"+verbs[i];}
  static string Cmd(int i){return "\""+Application.ExecutablePath+"\" "+verbs[i]+" \""+(i==0?"%V":"%1")+"\"";}
  static void Install(bool add){
   for(int i=0;i<3;i++){
    using(var old=Registry.CurrentUser.OpenSubKey(Key(i))){
-    if(old!=null && (string)old.GetValue("LinkDeskOwner")!=Application.ExecutablePath)throw new IOException("存在其他安装，请先从原位置卸载。");
+    if(old!=null && (string)old.GetValue("LinkDeskOwner")!=Application.ExecutablePath)throw new IOException(T("存在其他安装，请先从原位置卸载。","Remove the menu from the original installation first."));
    }
   }
   for(int i=0;i<3;i++){
@@ -260,7 +260,7 @@ partial class LinkDesk {
  }
  static bool Yes(string msg){
   using(var f=new Form{Text=title,Icon=appIcon,AutoScaleMode=AutoScaleMode.None,StartPosition=FormStartPosition.CenterScreen,
-     BackColor=Color.White,FormBorderStyle=FormBorderStyle.FixedDialog,MinimizeBox=false,MaximizeBox=false,Font=new Font("Microsoft YaHei UI",10.5f)}){
+     BackColor=Color.White,FormBorderStyle=FormBorderStyle.FixedDialog,MinimizeBox=false,MaximizeBox=false,Font=Body}){
    var area=Screen.FromPoint(Cursor.Position).WorkingArea;
    float scale;
    using(var g=f.CreateGraphics())scale=g.DpiX/96f;
@@ -271,28 +271,28 @@ partial class LinkDesk {
    body.Controls.Add(label);
    body.Height=Math.Min(label.PreferredHeight+gap,Math.Max(bh,area.Height-6*pad-bh));
    f.ClientSize=new Size(w,body.Bottom+bh+pad+gap);
-   var no=new Button{Text="否(&N)",DialogResult=DialogResult.No,Width=bw,Height=bh,Left=w-pad-bw,Top=body.Bottom+gap,UseVisualStyleBackColor=true};
-   var yes=new Button{Text="是(&Y)",DialogResult=DialogResult.Yes,Width=bw,Height=bh,Left=no.Left-gap-bw,Top=no.Top,BackColor=Color.Teal,ForeColor=Color.White,FlatStyle=FlatStyle.Flat};
+   var no=new Button{Text=T("否(&N)","&No"),DialogResult=DialogResult.No,Width=bw,Height=bh,Left=w-pad-bw,Top=body.Bottom+gap,UseVisualStyleBackColor=true};
+   var yes=new Button{Text=T("是(&Y)","&Yes"),DialogResult=DialogResult.Yes,Width=bw,Height=bh,Left=no.Left-gap-bw,Top=no.Top,BackColor=Accent,ForeColor=Color.White,FlatStyle=FlatStyle.Flat};
    f.Controls.AddRange(new Control[]{body,no,yes});
    f.AcceptButton=no;f.CancelButton=no;f.ActiveControl=no;
    return f.ShowDialog()==DialogResult.Yes;
   }
  }
  static void Show(string heading,string text){
-  using(var f=new Form{Icon=appIcon,AutoScaleMode=AutoScaleMode.None,Text=heading,Width=800,Height=410,StartPosition=FormStartPosition.CenterScreen,Font=new Font("Microsoft YaHei UI",10)}){
+  using(var f=new Form{Icon=appIcon,AutoScaleMode=AutoScaleMode.None,Text=heading,Width=800,Height=410,StartPosition=FormStartPosition.CenterScreen,Font=Body}){
    f.Controls.Add(new TextBox{Multiline=true,ReadOnly=true,Dock=DockStyle.Fill,ScrollBars=ScrollBars.Both,BackColor=Color.White,Text=text,WordWrap=false});
    ScaleWindow(f); f.ShowDialog();
   }
  }
  static void CheckDirectory(string p){
   for(var d=new DirectoryInfo(p);d!=null;d=d.Parent)
-   if((d.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException("请使用本地普通目录。");
+   if((d.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException(T("请使用本地普通目录。","Select a regular local folder."));
  }
  static void Run(string op,string p,bool confirmTarget=true){
   if(op=="paste"){
    var files=Clipboard.GetFileDropList();CheckDirectory(p);
-   if(files.Count==0)throw new IOException("请先在资源管理器中用 Ctrl+C 复制文件。");
-   if((files.Count>10 || confirmTarget) && !Yes("将 "+files.Count+" 项链接到以下文件夹？\n"+p+"\n\n两处共享内容，编辑前请先转为独立文件。\n同名文件和文件夹会跳过。"))return;
+   if(files.Count==0)throw new IOException(T("请先在资源管理器中用 Ctrl+C 复制文件。","Copy files in File Explorer with Ctrl+C first."));
+   if((files.Count>10 || confirmTarget) && !Yes(string.Format(T("将 {0} 项链接到以下文件夹？\n{1}\n\n硬链接共享内容。如需单独编辑，请先转为独立文件。\n同名文件和文件夹会跳过。","Create hard links in this folder? Items: {0}\n{1}\n\nLinks share file contents. Make an independent copy to edit separately. Existing names will be skipped."),files.Count,p)))return;
    if(files.Count>10 && tray!=null){
     StartBatch(files,p);
     return;
@@ -301,10 +301,10 @@ partial class LinkDesk {
    int n=LinkBatch(files,p,errors);
    ReportBatch(p,n,errors);
   }else if(op=="list"){
-   var paths=Links(p);Show("共有 "+paths.Count+" 个路径 · "+title,String.Join("\r\n\r\n",paths));
+   var paths=Links(p);Show(string.Format(T("共 {0} 个路径","Paths: {0}"),paths.Count)+" · "+title,String.Join("\r\n\r\n",paths));
   }else if(op=="split"){
-   if(!HasMultipleLinks(p)){MessageBox.Show("已经是独立文件。",title);return;}
-   if(Yes("请先关闭正在编辑此文件的程序。\n\n仅将下列路径转为独立副本？\n"+p+"\n\n将额外占用约 "+(new FileInfo(p).Length/1048576.0).ToString("N2")+" MB。其他路径保留原内容。")&&Split(p))MessageBox.Show("已转为独立文件，可以编辑。",title);
+   if(!HasMultipleLinks(p)){MessageBox.Show(T("已经是独立文件。","This file is already independent."),title);return;}
+   if(Yes(string.Format(T("请先关闭正在编辑此文件的程序。\n\n仅将下列路径转为独立副本？\n{0}\n\n将额外占用约 {1:N2} MB。其他路径保留原内容。","Close any editors using this file first.\n\nMake only this path independent?\n{0}\n\nThe copy requires about {1:N2} MB of extra space. All other links will keep their original contents."),p,new FileInfo(p).Length/1048576.0))&&Split(p))MessageBox.Show(T("已转为独立文件，可以编辑。","The copy is now independent. You can edit it separately."),title);
   }
  }
  static void Test(){
@@ -398,10 +398,10 @@ partial class LinkDesk {
     var item=Own(windows.Item(i)) as WebWindow;
     if(item!=null && item.HWND==w.ToInt64())matches.Add(item);
    }
-   if(count!=windows.Count)throw new IOException("资源管理器窗口发生变化，请重试。");
+   if(count!=windows.Count)throw new IOException(T("资源管理器窗口发生变化，请重试。","The File Explorer window changed. Try again."));
    multiple=matches.Count>1;
    if(multiple)matches.RemoveAll(x=>!Active(x));
-   if(matches.Count!=1)throw new IOException("无法确定当前标签页，请在单独的资源管理器窗口中打开目标目录。");
+   if(matches.Count!=1)throw new IOException(T("无法确定当前标签页，请在单独的资源管理器窗口中打开目标目录。","Cannot identify the active tab. Open the folder in a separate File Explorer window."));
    return (FolderView)Own(matches[0].Document);
   }
  }
@@ -410,10 +410,10 @@ partial class LinkDesk {
    var doc=query.Resolve(w,out multiple);
    string folder=query.Own(query.Own(doc.Folder).Self).Path;
    if(String.IsNullOrEmpty(folder)||folder.Length<3||folder[1]!=':'||!Directory.Exists(folder))
-    throw new IOException("请进入本地磁盘的普通文件夹。");
+    throw new IOException(T("请进入本地磁盘的普通文件夹。","Open a regular folder on a local drive."));
    if(!file)return folder;
    var items=query.Own(doc.SelectedItems());
-   if(items.Count!=1)throw new IOException("请先选中一个文件。");
+   if(items.Count!=1)throw new IOException(T("请先选中一个文件。","Select one file first."));
    string p=query.Own(items.Item(0)).Path;
    Check(p);
    return p;
@@ -428,7 +428,7 @@ partial class LinkDesk {
    CreateHandle(new CreateParams{Caption="LinkDesk Quick"});
    callback=delegate{RefreshKeys();};
    hook=SetWinEventHook(3,3,IntPtr.Zero,callback,0,0,0);
-   if(hook==IntPtr.Zero)throw new IOException("无法启用窗口切换通知。");
+   if(hook==IntPtr.Zero)throw new IOException(T("无法启用窗口切换通知。","Could not monitor window changes."));
    RefreshKeys();
   }
   public void RefreshKeys(){
@@ -437,7 +437,7 @@ partial class LinkDesk {
    for(int i=0;i<3;i++){
     if(next){
      registered[i]=RegisterHotKey(Handle,101+i,0x4003,keys[i]);
-     if(!registered[i]&&!warned){warned=true;tray.ShowBalloonTip(4000,title,"Ctrl+Alt+"+(char)keys[i]+" 注册失败，请检查权限或键位冲突。",ToolTipIcon.Warning);}
+     if(!registered[i]&&!warned){warned=true;tray.ShowBalloonTip(4000,title,"Ctrl+Alt+"+(char)keys[i]+T(" 注册失败，请检查权限或键位冲突。"," is unavailable. Check permissions and shortcut conflicts."),ToolTipIcon.Warning);}
     }else if(registered[i]){UnregisterHotKey(Handle,101+i);registered[i]=false;}
    }
   }
@@ -467,7 +467,7 @@ partial class LinkDesk {
  static void SetStartup(bool on){
   using(var key=Registry.CurrentUser.CreateSubKey(startup)){
    var value=key.GetValue("LinkDeskQuick") as string;
-   if(value!=null && value!=runCmd && value!=legacy)throw new IOException("已有其他路径的快捷键助手，请先在原程序取消登录启动。");
+   if(value!=null && value!=runCmd && value!=legacy)throw new IOException(T("已有其他路径的快捷键助手，请先在原程序取消登录启动。","Disable startup in the original installation first."));
    if(on)key.SetValue("LinkDeskQuick",runCmd);else key.DeleteValue("LinkDeskQuick",false);
   }
  }
@@ -479,18 +479,18 @@ partial class LinkDesk {
  static void Start(bool silent){
   bool created;
   using(var mutex=new System.Threading.Mutex(true,@"Local\LinkDeskQuick89",out created)){
-   if(!created){MessageBox.Show("助手已在运行。双击托盘图标打开面板；若旧版快捷键助手仍在运行，请先退出旧版。",title);return;}
-   using(var trayIcon=TrayImage()) using(tray=new NotifyIcon{Icon=trayIcon,Text="LinkDesk 2.2.1 · 项目硬链接助手",Visible=true}){
+   if(!created){MessageBox.Show(T("助手已在运行。双击托盘图标打开面板；若旧版快捷键助手仍在运行，请先退出旧版。","LinkDesk is already running. Double-click its tray icon to open it. If an older helper is running, exit it first."),title);return;}
+   using(var trayIcon=TrayImage()) using(tray=new NotifyIcon{Icon=trayIcon,Text=title,Visible=true}){
     try{
      if(ReadStartup()==legacy)SetStartup(true);
-    }catch(Exception e){if(!silent)MessageBox.Show("无法检查或迁移旧启动项："+e.Message,title);}
+    }catch(Exception e){if(!silent)MessageBox.Show(T("无法检查或迁移旧启动项：","Could not migrate the old startup entry. ")+e.Message,title);}
     try{keys=new Quick();}catch(Exception e){allowKeys=false;MessageBox.Show(e.Message,title);}
     try{
      using(var f=Panel()){
       EventHandler open=delegate{f.Show();f.WindowState=FormWindowState.Normal;f.Activate();};
       var m=new ContextMenuStrip();
-      m.Items.Add("打开主面板",null,open);
-      m.Items.Add("退出程序",null,delegate{RequestExit();});
+      m.Items.Add(T("打开主面板","Open LinkDesk"),null,open);
+      m.Items.Add(T("退出程序","Quit LinkDesk"),null,delegate{RequestExit();});
       tray.ContextMenuStrip=m;tray.DoubleClick+=open;
       if(!silent)f.Show();
       Application.Run();
@@ -501,13 +501,12 @@ partial class LinkDesk {
  }
  [STAThread]static int Main(string[] args){
   Application.EnableVisualStyles();
+  english=ReadLanguage();
   bool batch=args.Length==1 && (args[0]=="test"||args[0]=="check"||args[0]=="ui");
   try{
    if(args.Length==0 || (args.Length==1 && args[0]=="silent"))Start(args.Length==1);
    else if(args[0]=="ui"){ using(var icon=TrayImage()){if(icon.Width<16)throw new Exception("icon");}
-    using(var f=Panel()){
-     if(f.Controls["home"].Controls.Count<5 || f.Controls["prefs"].Controls.Count<8 || !Cmd(0).Contains("paste") || !Cmd(1).Contains("list") || !Cmd(2).Contains("split"))throw new Exception("UI");
-    }
+    CheckPanel();
    }
    else if(args.Length==2 && Array.IndexOf(verbs,args[0])>=0)Run(args[0],args[1]);
    else if(args[0]=="test")Test();

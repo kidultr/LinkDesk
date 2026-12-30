@@ -1,0 +1,12 @@
+﻿LinkDesk 2.3.0 | Hard Link Manager for Windows
+
+Extract the ZIP into a permanent, writable folder on a local NTFS drive. Open LinkDesk.exe. Use the top-right EN or 中文 button to switch languages. Click the gear and run the self-test before using real files.
+
+In File Explorer, copy regular files, open a folder on the same NTFS volume and press Ctrl+Alt+V. Existing names are skipped. Small batches may run without confirmation. Shortcuts require the tray app and an active File Explorer window.
+
+Select one file and press Ctrl+Alt+I to see its paths. Hard links share contents. To edit only one copy, close editors and press Ctrl+Alt+D to make it independent. Allow enough free space. Keep separate backups.
+
+Install the optional File Explorer menu in Settings. On Windows 11, check Show more options. Closing the window keeps LinkDesk in the tray. Double-click its icon to reopen it. To uninstall, disable startup, remove the menu, quit LinkDesk and delete the program files.
+
+https://github.com/kidultr/LinkDesk
+See LICENSE for the MIT license.

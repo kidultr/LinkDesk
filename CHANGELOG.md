@@ -1,5 +1,13 @@
 # 更新记录
 
+## v2.3.0
+
+- 新增简体中文和英文即时切换，按 Windows 用户记住语言选择。
+- 使用深青色主操作区和浅色列表，将菜单、快捷键和启动设置集中到齿轮按钮下。
+- 同步更新托盘、确认框与 Windows 右键菜单，附中英文使用指南。
+
+Switch between Simplified Chinese and English without restarting. The new compact window groups the three file actions together and moves preferences to the gear menu.
+
 ## v2.2.1
 
 - 采用 MIT 许可证，便携包附带许可证全文。

@@ -11,7 +11,7 @@ Share one file across folders with NTFS hard links. Make an independent copy whe
 
 [下载便携版 · Download](https://github.com/kidultr/LinkDesk/releases/latest) · [MIT 许可证 · License](LICENSE) · [反馈问题 · Issues](https://github.com/kidultr/LinkDesk/issues)
 
-Windows 10 / 11 · NTFS · C# / WinForms · 简体中文界面 / Chinese UI
+Windows 10 / 11 · NTFS · C# / WinForms · 简体中文 / English
 
 </div>
 
@@ -24,10 +24,14 @@ Windows 10 / 11 · NTFS · C# / WinForms · 简体中文界面 / Chinese UI
 > [!IMPORTANT]
 > 硬链接不是备份。通过任一路径原地修改文件，其他路径也会看到修改。有些软件会在保存时替换整个文件，导致链接分离。重要文件请先备份，不确定时先用样本测试。只在自己信任、访问权限相同的目录之间使用。
 
+## 界面语言
+
+点击右上角 **中文 / EN** 即时切换。首次运行时，中文系统使用简体中文，其他系统使用英文。选择会保存到当前 Windows 用户，主面板、托盘、确认框和本程序安装的右键菜单会同步更新。系统文件选择框和部分错误消息沿用 Windows 语言。
+
 ## 第一次使用
 
-1. 在 [Releases](https://github.com/kidultr/LinkDesk/releases/latest) 下载 `LinkDesk-v2.2.1-Windows.zip`，解压到可写的固定目录。程序未签名，可对照发布页的 SHA-256 校验下载包。
-2. 双击 `LinkDesk.exe`，点击左下角 **运行自测**。自测使用程序目录下的临时样本。
+1. 在 [Releases](https://github.com/kidultr/LinkDesk/releases/latest) 下载 `LinkDesk-v2.3.0-Windows.zip`，解压到可写的固定目录。程序未签名，可对照发布页的 SHA-256 校验下载包。
+2. 双击 `LinkDesk.exe`，点击右上角齿轮，再点击 **运行自测**。自测使用程序目录下的临时样本。
 3. 在 Windows 资源管理器中复制一个测试文件，进入同一 NTFS 分区的另一个文件夹，按 `Ctrl + Alt + V`。
 4. 选中新建的文件，按 `Ctrl + Alt + I` 检查路径。试着将它转为独立文件，再检查一次。
 
@@ -65,7 +69,7 @@ cd LinkDesk
 .\build.ps1
 ```
 
-输出为 `build-2.2\LinkDesk.exe`。脚本依次运行界面检查、硬链接样本测试和独立副本检查。测试覆盖同名冲突、文件锁定、分离后编辑和删除单个路径等情形。
+输出为 `build-2.3\LinkDesk.exe`。脚本依次运行界面检查、硬链接样本测试和独立副本检查。测试覆盖同名冲突、文件锁定、分离后编辑和删除单个路径等情形。
 
 核心实现见 [LinkDesk.cs](LinkDesk.cs)，主面板见 [MainPanel.cs](MainPanel.cs)。仓库已包含图标，只有重新生成图标时才需要 Python 和 Pillow。
 
