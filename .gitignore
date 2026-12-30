@@ -1,0 +1,13 @@
+backup-*/
+build-*/
+dist/
+*.exe
+*.log
+*.bak
+*.pdb
+*.user
+.vs/
+.vscode/
+__pycache__/
+Thumbs.db
+Desktop.ini
